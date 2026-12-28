@@ -14,7 +14,7 @@ html[data-theme=light] nav button{background:#cdd9e8;color:#14365c}html[data-the
 html[data-theme=light] header select{border:1px solid #c5d2da}html[data-theme=light] #z{accent-color:#006055}
 html[data-theme=dark] body{background:#10171e}html[data-theme=dark] #e{color:#9db0be}
 </style></head><body>
-<div id="top"><div id="hi"><span>Hi Iman! Let's start</span><div id="hb"><button id="fb" type="button">💬 Feedback</button><button id="th" type="button"></button></div></div>
+<div id="top"><div id="hi"><span id="greet">Hi Iman! Let's start</span><div id="hb"><button id="fb" type="button">💬 Feedback</button><button id="th" type="button"></button></div></div>
 <nav id="t"></nav>
 <header><label for="s">Subject</label><select id="s"></select><div id="zw"><label for="z">Zoom</label><input id="z" type="range" min="70" max="200" step="10" value="100"><output id="zv" for="z">100%</output></div></header>
 <div id="bar"><input id="find" type="search" placeholder="Search this subject" aria-label="Search this subject" autocomplete="off"><button id="fc">Flashcards</button><button id="qz">Quiz</button></div><div id="res" hidden></div></div>
@@ -179,4 +179,35 @@ fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'application/json','Ac
 ov.addEventListener('click',function(e){if(e.target===ov)ov.hidden=true});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js');
 })();</script>
-<style>#s{flex:1 1 220px}#zw{flex:1 1 100%}#z{flex:1}@media(min-width:700px){#zw{flex:0 0 auto}}</style></body></html>
+<style>#s{flex:1 1 220px}#zw{flex:1 1 100%}#z{flex:1}@media(min-width:700px){#zw{flex:0 0 auto}}</style><style>#greet{touch-action:none;user-select:none;-webkit-user-select:none}#greet .w{display:inline-block;white-space:nowrap}#greet .l{display:inline-block;position:relative;z-index:1;pointer-events:none}</style>
+<script>(function(){
+// greeting letters run away from the mouse or finger
+var g=document.getElementById('greet'),text=g.textContent,L=[],mx=-999,my=-999,on=false,R=60;
+g.textContent='';g.setAttribute('role','img');g.setAttribute('aria-label',text);
+text.split(' ').forEach(function(word,i){
+  if(i)g.appendChild(document.createTextNode(' '));
+  var w=document.createElement('span');w.className='w';g.appendChild(w);
+  Array.from(word).forEach(function(c){var e=document.createElement('span');e.className='l';e.textContent=c;w.appendChild(e);L.push({e:e,x:0,y:0,vx:0,vy:0})});
+});
+function tick(){
+  var busy=false;
+  L.forEach(function(l){
+    var r=l.e.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-mx,dy=cy-my,d=Math.hypot(dx,dy)||1;
+    if(d<R){var f=(R-d)/R*6;l.vx+=dx/d*f;l.vy+=dy/d*f}
+    l.vx=(l.vx-l.x*.04)*.82;l.vy=(l.vy-l.y*.04)*.82;
+    var hx=cx-l.x,hy=cy-l.y;
+    l.x=Math.min(Math.max(l.x+l.vx,6-hx),innerWidth-6-hx);l.y=Math.min(Math.max(l.y+l.vy,8-hy),innerHeight-8-hy);
+    if(Math.abs(l.x)+Math.abs(l.y)+Math.abs(l.vx)+Math.abs(l.vy)>.3){busy=true;l.e.style.transform='translate('+l.x+'px,'+l.y+'px) rotate('+l.x*.8+'deg)'}
+    else{l.x=l.y=l.vx=l.vy=0;l.e.style.transform=''}
+  });
+  on=busy;if(on)requestAnimationFrame(tick);
+}
+function at(ev){mx=ev.clientX;my=ev.clientY;if(!on){on=true;requestAnimationFrame(tick)}}
+function off(){mx=my=-999}
+// listen on the top bar only: the study pages sit in a frame that hides the mouse from this page
+var top=document.getElementById('top');
+top.addEventListener('pointermove',at);top.addEventListener('pointerdown',at);
+top.addEventListener('pointerleave',off);top.addEventListener('pointercancel',off);
+addEventListener('pointerup',function(ev){if(ev.pointerType!=='mouse')off()});
+})();</script>
+</body></html>
