@@ -352,16 +352,27 @@ var ex=document.createElement('button');ex.type='button';ex.textContent='Export 
 var sv=$('sv'),open0=sv.onclick;sv.onclick=function(){hide();open0()};
 })();</script>
 <style>
-#lp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:8px;background:#ffd93b;color:#17171c;border:2px solid #17171c;border-radius:40px;padding:7px 11px;box-shadow:5px 5px 0 #000;font:14px -apple-system,Roboto,sans-serif}
-#lp[hidden]{display:none}#lp button{flex:none;box-sizing:border-box;min-width:44px;height:44px;padding:0 8px;font:700 17px/1 sans-serif;border:2px solid #17171c;border-radius:30px;background:#fff;color:#17171c;cursor:pointer}
-#ln{position:absolute;left:0;right:0;bottom:calc(100% + 10px);margin:0;padding:6px 10px;background:#fff;border:2px solid #17171c;border-radius:12px;font-weight:700;text-align:center}#ln:empty{display:none}
+#lp{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:6px;background:#ffd93b;color:#17171c;border-top:2px solid #17171c;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));font:14px -apple-system,Roboto,sans-serif}
+#lp[hidden]{display:none}#lp button,#lp select{box-sizing:border-box;height:36px;min-width:36px;font:700 14px/1 sans-serif;border:2px solid #17171c;border-radius:10px;background:#fff;color:#17171c;cursor:pointer}
+#lp button{flex:none;padding:0 8px}#vw{position:relative;flex:none;display:flex;align-items:center;height:36px;padding:0 10px;box-sizing:border-box;font:700 14px/1 sans-serif;border:2px solid #17171c;border-radius:10px;background:#fff}#vw:focus-within{outline:3px solid #ff5fa2}#lp #lv{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#lt{font-weight:700;margin-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:40vw}
+@media(max-width:560px){#lt{display:none}}
+#ln{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);margin:0;padding:6px 10px;background:#fff;border:2px solid #17171c;border-radius:12px;font-weight:700;text-align:center}#ln:empty{display:none}
 </style>
-<div id="lp" hidden role="group" aria-label="Listen controls"><p id="ln" role="status"></p><button id="lpv" aria-label="Previous line">⏮︎</button><button id="lpp" aria-label="Pause">⏸︎</button><button id="lnx" aria-label="Next line">⏭︎</button><button id="lr" aria-label="Speed">1×</button><button id="lx" aria-label="Stop and close">✕</button></div>
+<div id="lp" hidden role="group" aria-label="Listen controls"><p id="ln" role="status"></p><span id="lt"></span><button id="lpv" aria-label="Previous line">⏮︎</button><button id="lpp" aria-label="Pause">⏸︎</button><button id="lnx" aria-label="Next line">⏭︎</button><button id="lr" aria-label="Speed">1×</button><span id="vw">Voice<select id="lv" aria-label="Voice"></select></span><button id="lx" aria-label="Stop and close">✕</button></div>
 <script>(function(){
 /* listen: reads a topic aloud with the device's Indian English voice */
-var $=function(i){return document.getElementById(i)},S=window.speechSynthesis,q=[],n=0,run=0,playing=false,title='',voices=[],lit=null,utter,rate=1,padded=null;
+var $=function(i){return document.getElementById(i)},S=window.speechSynthesis,q=[],n=0,run=0,playing=false,title='',voices=[],indian=false,lit=null,utter,rate=1,padded=null;
 var CSS='.lbtn{display:inline-block;margin-left:8px;padding:2px 10px;font:700 13px/1.6 sans-serif;vertical-align:middle;background:#ff5fa2;color:#17171c;border:2px solid #17171c;border-radius:20px;cursor:pointer;text-transform:none}.lbtn::before{content:"🔊 Listen"}.lon{outline:3px solid #ff5fa2;outline-offset:2px;border-radius:4px}';
-function load(){voices=S?S.getVoices().filter(function(v){return v.lang.replace('_','-').toLowerCase()==='en-in'}):[];voices.sort(function(a,b){return /neerja/i.test(b.name)-/neerja/i.test(a.name)})}
+function lang(v){return v.lang.replace('_','-').toLowerCase()}
+/* Indian English first, then Hindi voices; other English only if there is no Indian voice, and only when picked */
+function load(){var keep=$('lv').value;try{keep=keep||localStorage.getItem('sg_voice')}catch(e){}var all=S?S.getVoices():[];
+var neerja=function(a,b){return /neerja/i.test(b.name)-/neerja/i.test(a.name)};
+voices=all.filter(function(v){return lang(v)==='en-in'}).sort(neerja).concat(all.filter(function(v){return lang(v)==='hi-in'}));
+indian=voices.length>0;if(!indian)voices=all.filter(function(v){return lang(v).indexOf('en')===0});
+$('lv').textContent='';if(!indian)$('lv').add(new Option(voices.length?'Choose a voice':'No voices found',''));
+voices.forEach(function(v){$('lv').add(new Option(v.name.replace(/^Microsoft /,'').replace(/ Online \(Natural\)| - (English|Hindi) \(India\)/g,'')+' ('+v.lang+')',v.name))});
+if(voices.some(function(v){return v.name===keep}))$('lv').value=keep}
 function name_(h){var c=h.cloneNode(true);[].forEach.call(c.querySelectorAll('button,a[aria-label]'),function(x){x.remove()});return c.textContent.replace(/[☆★🔗]/g,'').replace(/\s+/g,' ').trim()}
 function collect(h){var d=h.ownerDocument,w=d.createTreeWalker(d.body,4),level=+h.tagName[1],out=[],last=null,node;w.currentNode=h;
 while((node=w.nextNode())){var e=node.parentElement;if(h.contains(e))continue;var head=e.closest('h1,h2,h3,h4');if(head&&+head.tagName[1]<=level)break;
@@ -374,13 +385,15 @@ function unmark(){if(lit){lit.classList.remove('lon');lit=null}}
 function ui(){$('lpp').textContent=(playing?'⏸':'▶')+'\uFE0E';$('lpp').setAttribute('aria-label',playing?'Pause':'Play')}
 function halt(){run++;playing=false;if(S)S.cancel();ui()}
 function close(){halt();unmark();$('lp').hidden=true;if(padded){padded.style.paddingBottom='';padded=null}}
-function say(){halt();if(!q.length)return;load();if(!voices.length){$('ln').textContent=S?'No Indian English voice found. Add one in text-to-speech settings, or open in Chrome.':'This browser cannot read aloud. Open the guide in Chrome or Safari.';return}
-var me=run,v=voices[0];utter=new SpeechSynthesisUtterance(q[n][0]);utter.voice=v;utter.lang=v.lang;utter.rate=rate;
+function say(){halt();if(!q.length)return;load();$('lt').textContent=title+' · '+(n+1)+'/'+q.length;
+var v=voices.filter(function(x){return x.name===$('lv').value})[0]||(indian?voices[0]:null);
+if(!v){$('ln').textContent=!S?'This browser cannot read aloud. Open the guide in Edge or Chrome.':voices.length?'No Indian voice in this browser. Pick another voice from the menu, or open the guide in Microsoft Edge.':'No voices loaded yet. Tap Play again, or open the guide in Microsoft Edge.';return}
+var me=run;utter=new SpeechSynthesisUtterance(q[n][0]);utter.voice=v;utter.lang=v.lang;utter.rate=rate;
 utter.onend=function(){if(me!==run)return;if(n<q.length-1){n++;say()}else{playing=false;n=0;ui();unmark()}};
 utter.onerror=function(){if(me!==run)return;playing=false;ui();$('ln').textContent='The voice did not play. Tap Play again, or open the guide in Chrome.'};
 unmark();lit=q[n][1];lit.classList.add('lon');var r=lit.getBoundingClientRect(),win=lit.ownerDocument.defaultView;if(r.top<80||r.bottom>win.innerHeight-130)lit.scrollIntoView({block:'center'});
-playing=true;ui();$('ln').textContent='';S.speak(utter)}
-function start(h){halt();q=collect(h);n=0;$('lp').hidden=false;padded=h.ownerDocument.body;padded.style.paddingBottom='110px';say()}
+playing=true;ui();$('ln').textContent='';$('lt').textContent=title+' · '+(n+1)+'/'+q.length;S.speak(utter)}
+function start(h){halt();q=collect(h);n=0;title=name_(h);$('lp').hidden=false;padded=h.ownerDocument.body;padded.style.paddingBottom='70px';say()}
 function add(f){var d=f&&f.contentDocument;if(!d||!d.body||!d.body.firstChild||d.getElementById('lcss'))return;var st=d.createElement('style');st.id='lcss';st.textContent=CSS;d.head.appendChild(st);
 [].forEach.call(d.body.querySelectorAll('h2,h3'),function(h){if(h.closest('nav,header,summary,a,button,.sidebar'))return;var b=d.createElement('button');b.type='button';b.className='lbtn';b.setAttribute('aria-label','Listen to this topic');b.onclick=function(e){e.stopPropagation();start(h)};h.appendChild(b)})}
 var p0=window.paint;window.paint=function(f){p0(f);add(f)};F.forEach(add);
@@ -388,7 +401,7 @@ var s0=window.show;window.show=function(i){close();s0(i)};
 $('lpp').onclick=function(){playing?halt():say()};
 $('lnx').onclick=function(){n=Math.min(n+1,q.length-1);say()};
 $('lpv').onclick=function(){n=Math.max(n-1,0);say()};
-$('lx').onclick=close;$('lr').onclick=function(){var r=[1,1.25,1.5,0.8];rate=r[(r.indexOf(rate)+1)%4];this.textContent=rate+'×';if(playing)say()};
+$('lx').onclick=close;$('lv').onchange=function(){try{localStorage.setItem('sg_voice',this.value)}catch(e){}if(playing)say()};$('lr').onclick=function(){var r=[1,1.25,1.5,0.8];rate=r[(r.indexOf(rate)+1)%4];this.textContent=rate+'×';if(playing)say()};
 load();if(S)S.onvoiceschanged=load;addEventListener('pagehide',halt);
 })();</script>
 </body></html>
