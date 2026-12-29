@@ -148,6 +148,7 @@ find.onkeydown=function(e){if(e.key==='Enter'){var x=res.querySelector('button')
 /* header scrolls away; scrolling back up brings it back for a few seconds */
 var top_=$('top'),frameCSS=$('framecss').content.textContent,HH=0,peek=false,hideTimer,PEEK=3000;
 function frame(){return cur>=0?F[cur]:null}
+function inBar(){var f=frame(),d=f&&f.contentDocument;return d&&d.querySelector('#ubar:focus-within')}
 function place(){var f=frame(),w=f&&f.contentWindow,d=f&&f.contentDocument,y=w?w.scrollY:0;
 var atTop=y<=HH,shift=atTop?-y:(peek?0:-HH-12);
 top_.style.transition=atTop?'none':'';top_.style.transform='translateY('+shift+'px)';
@@ -156,13 +157,13 @@ d.documentElement.style.setProperty('--ut',(!atTop&&peek?HH/zm:0)+'px');
 d.body.classList.toggle('xhide',!atTop&&!peek&&y>HH+(bar?bar.offsetHeight*zm:0))}}
 function hideHeader(){peek=false;clearTimeout(hideTimer);clearSearch();place()}
 function showHeader(){peek=true;place();clearTimeout(hideTimer);hideTimer=setTimeout(function again(){
-if(document.activeElement===find||document.activeElement===s||document.activeElement===z||top_.matches(':hover')){hideTimer=setTimeout(again,PEEK);return}peek=false;place()},PEEK)}
+if(document.activeElement===find||document.activeElement===s||document.activeElement===z||top_.matches(':hover')||inBar()||(frame()&&frame().contentDocument.querySelector('#ubar:hover'))){hideTimer=setTimeout(again,PEEK);return}peek=false;place()},PEEK)}
 function pad(f){var d=f&&f.contentDocument;if(d&&d.documentElement)d.documentElement.style.setProperty('--hh',HH/(z.value/100)+'px')}
 function measure(){HH=top_.offsetHeight;F.forEach(pad);E.style.paddingTop=(HH+40)+'px';place()}
 function setup(f){if(!f||f.wired)return;var d=f.contentDocument,w=f.contentWindow;if(!d||!d.body||!d.body.firstChild)return;f.wired=1;
-var st_=d.createElement('style');st_.textContent=frameCSS;d.body.appendChild(st_);pad(f);colour(d);
+var st_=d.createElement('style');st_.textContent=frameCSS;d.body.appendChild(st_);d.addEventListener('change',function(e){if(e.target.closest('#ubar'))setTimeout(function(){e.target.blur()},0)});pad(f);colour(d);
 var last=w.scrollY;w.addEventListener('scroll',function(){var y=w.scrollY,dy=y-last;last=y;if(frame()!==f)return;
-if(y<=HH){peek=false;clearTimeout(hideTimer);place()}else if(dy>0){if(peek){if(document.activeElement===s)s.blur();hideHeader()}else place()}else if(dy<-3)showHeader()},{passive:true})}
+if(y<=HH){peek=false;clearTimeout(hideTimer);place()}else if(dy>0){if(peek&&!(inBar()&&dy<40)){if(document.activeElement===s)s.blur();if(inBar())d.activeElement.blur();hideHeader()}else place()}else if(dy<-3)showHeader()},{passive:true})}
 function colour(d){var seen=new Map();[].forEach.call(d.querySelectorAll('.dg,.flowstep,.flow>span,ol.flow>li,ol.f>li,ol.p>li,.sv .bx'),function(e){
 var group=e.closest('.dw,.flow,ol,svg')||e.parentNode,n=seen.get(group)||0;seen.set(group,n+1);e.classList.add('xc'+n%5)})}
 /* keep each page hidden until its styling is in place */
