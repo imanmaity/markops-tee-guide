@@ -363,15 +363,15 @@ var sv=$('sv'),open0=sv.onclick;sv.onclick=function(){hide();open0()};
 <script>(function(){
 /* listen: reads a topic aloud with the device's Indian English voice */
 var $=function(i){return document.getElementById(i)},S=window.speechSynthesis,q=[],n=0,run=0,playing=false,title='',voices=[],indian=false,lit=null,utter,rate=1,padded=null;
-var CSS='.lbtn{display:inline-block;margin-left:8px;padding:2px 10px;font:700 13px/1.6 sans-serif;vertical-align:middle;background:#ff5fa2;color:#17171c;border:2px solid #17171c;border-radius:20px;cursor:pointer;text-transform:none}.lbtn::before{content:"🔊 Listen"}.lon{outline:3px solid #ff5fa2;outline-offset:2px;border-radius:4px}';
+var CSS='.lbtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;margin:0 0 0 6px;padding:0;font:18px/1 sans-serif;vertical-align:middle;background:#ff5fa2;color:#17171c;border:2px solid #17171c;border-radius:9px;cursor:pointer}.lbtn::before{content:"🔊"}.lon{outline:3px solid #ff5fa2;outline-offset:2px;border-radius:4px}';
 function lang(v){return v.lang.replace('_','-').toLowerCase()}
 /* Indian English first, then Hindi voices; other English only if there is no Indian voice, and only when picked */
 function load(){var keep=$('lv').value;try{keep=keep||localStorage.getItem('sg_voice')}catch(e){}var all=S?S.getVoices():[];
 var neerja=function(a,b){return /neerja/i.test(b.name)-/neerja/i.test(a.name)};
 voices=all.filter(function(v){return lang(v)==='en-in'}).sort(neerja).concat(all.filter(function(v){return lang(v)==='hi-in'}));
-indian=voices.length>0;if(!indian)voices=all.filter(function(v){return lang(v).indexOf('en')===0});
+indian=voices.length>0;if(indian)voices=voices.concat(all.filter(function(v){return lang(v)==='en-us'}));else voices=all.filter(function(v){return lang(v).indexOf('en')===0});
 $('lv').textContent='';if(!indian)$('lv').add(new Option(voices.length?'Choose a voice':'No voices found',''));
-voices.forEach(function(v){$('lv').add(new Option(v.name.replace(/^Microsoft /,'').replace(/ Online \(Natural\)| - (English|Hindi) \(India\)/g,'')+' ('+v.lang+')',v.name))});
+voices.forEach(function(v){$('lv').add(new Option(v.name.replace(/^Microsoft /,'').replace(/ Online \(Natural\)| - (English|Hindi) \(India\)| - English \(United States\)/g,'')+' ('+v.lang+')',v.name))});
 if(voices.some(function(v){return v.name===keep}))$('lv').value=keep}
 function name_(h){var c=h.cloneNode(true);[].forEach.call(c.querySelectorAll('button,a[aria-label]'),function(x){x.remove()});return c.textContent.replace(/[☆★🔗]/g,'').replace(/\s+/g,' ').trim()}
 function collect(h){var d=h.ownerDocument,w=d.createTreeWalker(d.body,4),level=+h.tagName[1],out=[],last=null,node;w.currentNode=h;
